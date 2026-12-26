@@ -289,3 +289,24 @@ in recording, not in training.
   higher, steadier rate?
 - How long is one peg-transfer episode in seconds? That sets `episode_time_s`.
 - Is 6-dim `observation.state` in radians, degrees, or normalised units?
+
+### Confirmed: #5, training config errors
+
+Pipeline smoke test, Dec 26, before any hardware arrived. Trained ACT on
+`lerobot/svla_so101_pickplace` (50 episodes, 11,939 frames, 30 fps) on a Colab
+T4, 2,000 steps, batch size 8. Three startup failures before it ran:
+
+1. `ImportError: 'av' is required` — a bare `pip install lerobot` has no video
+   decoder, and datasets store camera frames as mp4. Fix: `lerobot[dataset]`.
+   This affects the local install too, which was `lerobot[feetech]` only.
+2. `ValueError: 'repo_id' argument missing` — pushing to the Hub is on by
+   default. Fix: `--policy.push_to_hub=false`.
+3. `ImportError: trackio` — experiment tracking is on by default and not
+   installed. Fix: `--trackio.enable=false`.
+
+Working command is in the Colab notebook. Model is 51,597,190 parameters,
+ResNet-18 vision backbone, `use_vae: True` — the CVAE and the ResNet from the
+ACT paper, confirmed in the defaults.
+
+The training path works. In January, a training failure means the data, not
+the setup.
